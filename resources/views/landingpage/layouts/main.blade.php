@@ -26,22 +26,32 @@
   <!-- Brand Navigation & Customer Helpline -->
   <nav class="denim-navbar py-2 bg-white border-bottom">
     <div class="container d-flex align-items-center justify-content-between">
-      <a href="#" class="brand-brand text-decoration-none d-flex align-items-center gap-2">
-        <div class="denim-logo-icon">
-          <i class="fas fa-vest-patches"></i>
-        </div>
+      <a href="{{ route('landingpage.jeans') }}" class="brand-brand text-decoration-none d-flex align-items-center gap-2">
+        @if(!empty($orgSetup->org_logo))
+          <img src="{{ asset('storage/' . $orgSetup->org_logo) }}" alt="{{ $orgSetup->org_name ?? 'DenimCraft' }}" style="height:36px;object-fit:contain;">
+        @else
+          <div class="denim-logo-icon">
+            <i class="fas fa-vest-patches"></i>
+          </div>
+        @endif
         <div>
-          <span class="denim-brand-name">DENIM<span class="text-indigo">CRAFT</span></span>
+          <span class="denim-brand-name">{{ $orgSetup->org_name ?? 'DENIMCRAFT' }}</span>
           <span class="denim-tagline">100% EXPORT COMFORT WEAR</span>
         </div>
       </a>
 
+      @php
+        $rawPhone = preg_replace('/[^0-9]/', '', $orgSetup->org_phone ?? '01700000000');
+        if (!str_starts_with($rawPhone, '88')) {
+            $rawPhone = '88' . $rawPhone;
+        }
+      @endphp
       <div class="d-flex align-items-center gap-2">
-        <a href="tel:01700000000" class="btn btn-denim-phone btn-sm font-bn">
+        <a href="tel:{{ $orgSetup->org_phone ?? '01700-000000' }}" class="btn btn-denim-phone btn-sm font-bn">
           <i class="fas fa-phone-alt me-1 text-primary"></i> 
-          <span class="d-none d-md-inline">কল করুন:</span> 01700-000000
+          <span class="d-none d-md-inline">কল করুন:</span> {{ $orgSetup->org_phone ?? '01700-000000' }}
         </a>
-        <a href="https://wa.me/8801700000000?text=আসসালামু%20আলাইকুম,%20জিন্স%20প্যান্টের%20অফার%20সম্পর্কে%20জানতে%20চাই" target="_blank" class="btn btn-denim-wa btn-sm font-bn">
+        <a href="https://wa.me/{{ $rawPhone }}?text=আসসালামু%20আলাইকুম,%20জিন্স%20প্যান্টের%20অফার%20সম্পর্কে%20জানতে%20চাই" target="_blank" class="btn btn-denim-wa btn-sm font-bn">
           <i class="fab fa-whatsapp me-1"></i> WhatsApp
         </a>
       </div>
@@ -59,13 +69,13 @@
             
             <!-- Badges -->
             <div class="denim-badges-stack">
-              <span class="badge-denim-sale font-bn">৪০% মেগা ছাড়</span>
+              <span class="badge-denim-sale font-bn">{{ $product->badge ?? '৪০% মেগা ছাড়' }}</span>
               <span class="badge-denim-export font-bn"><i class="fas fa-medal me-1"></i>১০০% এক্সপোর্ট কোয়ালিটি</span>
             </div>
 
             <!-- Main Big Active Image -->
             <div class="denim-main-img-box">
-              <img id="jeansMainImg" src="https://images.unsplash.com/photo-1542272604-780c96856592?w=800&auto=format&fit=crop&q=80" alt="Premium Stretchable Jeans Pant" class="img-fluid rounded-4 shadow-sm main-photo-transition">
+              <img id="jeansMainImg" src="{{ $product && $product->images->first() ? $product->images->first()->image_url : 'https://images.unsplash.com/photo-1542272604-780c96856592?w=800&auto=format&fit=crop&q=80' }}" alt="Premium Stretchable Jeans Pant" class="img-fluid rounded-4 shadow-sm main-photo-transition">
             </div>
 
             <!-- Color Swatches & Thumbnail Switcher -->
@@ -74,39 +84,23 @@
                 <span class="fw-bold text-dark small">
                   <i class="fas fa-droplet text-primary me-1"></i> কালার পরিবর্তন করে ছবি দেখুন:
                 </span>
-                <span class="badge bg-dark" id="currentColorLabel">ডিপ ইন্ডিগো ব্লু (Deep Blue)</span>
+                <span class="badge bg-dark" id="currentColorLabel">{{ $product && $product->images->first() ? $product->images->first()->color_name : 'ডিপ ইন্ডিগো ব্লু (Deep Blue)' }}</span>
               </div>
 
               <div class="d-flex gap-2 thumbnail-strip">
-                <!-- Color 1: Deep Blue -->
-                <div class="color-thumb active" data-color="ডিপ ইন্ডিগো ব্লু" onclick="selectJeansColor('https://images.unsplash.com/photo-1542272604-780c96856592?w=800&auto=format&fit=crop&q=80', 'ডিপ ইন্ডিগো ব্লু', this)">
-                  <img src="https://images.unsplash.com/photo-1542272604-780c96856592?w=160&auto=format&fit=crop&q=80" alt="Deep Indigo Blue">
-                  <span class="color-name">ডিপ ব্লু</span>
-                </div>
-
-                <!-- Color 2: Jet Black -->
-                <div class="color-thumb" data-color="জেট ব্ল্যাক" onclick="selectJeansColor('https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=800&auto=format&fit=crop&q=80', 'জেট ব্ল্যাক', this)">
-                  <img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=160&auto=format&fit=crop&q=80" alt="Jet Black">
-                  <span class="color-name">জেট ব্ল্যাক</span>
-                </div>
-
-                <!-- Color 3: Light Blue Wash -->
-                <div class="color-thumb" data-color="লাইট স্কাই ব্লু" onclick="selectJeansColor('https://images.unsplash.com/photo-1604176354204-9268737828e4?w=800&auto=format&fit=crop&q=80', 'লাইট স্কাই ব্লু', this)">
-                  <img src="https://images.unsplash.com/photo-1604176354204-9268737828e4?w=160&auto=format&fit=crop&q=80" alt="Light Sky Blue">
-                  <span class="color-name">স্কাই ব্লু</span>
-                </div>
-
-                <!-- Color 4: Charcoal Grey -->
-                <div class="color-thumb" data-color="চারকোল গ্রে" onclick="selectJeansColor('https://images.unsplash.com/photo-1584370848010-d7fe6bc767ec?w=800&auto=format&fit=crop&q=80', 'চারকোল গ্রে', this)">
-                  <img src="https://images.unsplash.com/photo-1584370848010-d7fe6bc767ec?w=160&auto=format&fit=crop&q=80" alt="Charcoal Grey">
-                  <span class="color-name">চারকোল গ্রে</span>
-                </div>
-
-                <!-- Detail Shot: Stretch Test -->
-                <div class="color-thumb" data-color="৪-ওয়ে স্ট্রেচ ফ্যাব্রিক" onclick="selectJeansColor('https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=800&auto=format&fit=crop&q=80', 'ফেব্রিক ও সেলাই ফিনিশিং', this)">
-                  <img src="https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=160&auto=format&fit=crop&q=80" alt="Fabric close-up">
-                  <span class="color-name">ক্লোজ-আপ</span>
-                </div>
+                @if(isset($product) && $product->images->count() > 0)
+                  @foreach($product->images as $index => $img)
+                    <div class="color-thumb {{ $index === 0 ? 'active' : '' }}" data-color="{{ $img->color_name }}" onclick="selectJeansColor('{{ $img->image_url }}', '{{ $img->color_name }}', this)">
+                      <img src="{{ $img->thumb_url ?? $img->image_url }}" alt="{{ $img->color_name }}">
+                      <span class="color-name">{{ $img->color_name }}</span>
+                    </div>
+                  @endforeach
+                @else
+                  <div class="color-thumb active" data-color="ডিপ ইন্ডিগো ব্লু" onclick="selectJeansColor('https://images.unsplash.com/photo-1542272604-780c96856592?w=800&auto=format&fit=crop&q=80', 'ডিপ ইন্ডিগো ব্লু', this)">
+                    <img src="https://images.unsplash.com/photo-1542272604-780c96856592?w=160&auto=format&fit=crop&q=80" alt="Deep Indigo Blue">
+                    <span class="color-name">ডিপ ব্লু</span>
+                  </div>
+                @endif
               </div>
             </div>
 
@@ -136,8 +130,8 @@
               <div class="text-warning rating-stars">
                 <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
               </div>
-              <span class="fw-bold text-dark">৪.৯/৫</span>
-              <span class="text-muted small">(২,৩৫০+ ভেরিফাইড রিভিউ)</span>
+              <span class="fw-bold text-dark">{{ $product->rating ?? '৪.৯' }}/৫</span>
+              <span class="text-muted small">({{ number_format($product->reviews_count ?? 2350) }}+ ভেরিফাইড রিভিউ)</span>
               <span class="badge bg-indigo-subtle text-indigo border border-indigo-subtle ms-auto">
                 <i class="fas fa-check-double me-1"></i>৪-ওয়ে স্ট্রেচ
               </span>
@@ -145,30 +139,29 @@
 
             <!-- Main Product Title -->
             <h1 class="denim-title font-bn mb-2">
-              প্রিমিয়াম এক্সপোর্ট কোয়ালিটি <br>
-              <span class="text-indigo-gradient">৪-ওয়ে সুপার স্ট্রেচেবল ডেনিম জিন্স</span>
+              {{ $product->name ?? 'প্রিমিয়াম এক্সপোর্ট কোয়ালিটি ৪-ওয়ে সুপার স্ট্রেচেবল ডেনিম জিন্স' }}
             </h1>
 
             <p class="denim-subtitle font-bn text-muted">
-              ১০০% প্রিমিয়াম কটন ও লাইক্রা ব্লেন্ডেড ডেনিম ফেব্রিক। পরলে মনে হবে যেন শরীরের সাথে মিশে আছে—বসা, ওঠা বা বাইক ড্রাইভ করায় কোনো টান পড়বে না। <strong>কালার ১০০% পাকা ও স্থায়ী ওয়াশ গ্যারান্টি!</strong>
+              {{ $product->description ?? '১০০% প্রিমিয়াম কটন ও লাইক্রা ব্লেন্ডেড ডেনিম ফেব্রিক। পরলে মনে হবে যেন শরীরের সাথে মিশে আছে—বসা, ওঠা বা বাইক ড্রাইভ করায় কোনো টান পড়বে না। কালার ১০০% পাকা ও স্থায়ী ওয়াশ গ্যারান্টি!' }}
             </p>
 
             <!-- Price & Scarcity Box -->
             <div class="denim-price-box p-3 rounded-4 mb-4 font-bn">
               <div class="d-flex align-items-baseline gap-3 mb-1">
-                <span class="current-price text-indigo fw-extrabold" id="heroPriceDisplay">৳ ৯৯০</span>
-                <span class="regular-price text-muted text-decoration-line-through fs-5">৳ ১,৬৫০</span>
-                <span class="save-tag bg-danger text-white px-2 py-1 rounded small fw-bold">৳ ৬৬০ ছাড়!</span>
+                <span class="current-price text-indigo fw-extrabold" id="heroPriceDisplay">৳ {{ number_format($product->sale_price ?? 1850) }}</span>
+                <span class="regular-price text-muted text-decoration-line-through fs-5">৳ {{ number_format($product->original_price ?? 2500) }}</span>
+                <span class="save-tag bg-danger text-white px-2 py-1 rounded small fw-bold">{{ $product->badge ?? '৪০% ছাড়' }}</span>
               </div>
               
               <!-- Limited stock progress -->
               <div class="stock-bar-area mt-2">
                 <div class="d-flex justify-content-between small text-muted mb-1">
                   <span><i class="fas fa-fire text-danger me-1"></i>বর্তমান স্টক দ্রুত শেষ হচ্ছে:</span>
-                  <span class="fw-bold text-danger">আর মাত্র ২৩টি প্যান্ট অবশিষ্ট আছে</span>
+                  <span class="fw-bold text-danger">{{ $product->stock_percentage ?? 74 }}% স্টক শেষ</span>
                 </div>
                 <div class="progress" style="height: 8px;">
-                  <div class="progress-bar bg-danger progress-bar-striped progress-bar-animated" role="progressbar" style="width: 78%;"></div>
+                  <div class="progress-bar bg-danger progress-bar-striped progress-bar-animated" role="progressbar" style="width: {{ $product->stock_percentage ?? 74 }}%;"></div>
                 </div>
               </div>
             </div>
@@ -280,90 +273,44 @@
       </div>
 
       <div class="row g-4 align-items-stretch">
-        
-        <!-- Package 1: Single Pant -->
-        <div class="col-md-4">
-          <div class="jeans-pkg-card h-100 p-4 rounded-4 bg-white border text-center d-flex flex-column" data-package="pkg1" data-price="990" onclick="chooseJeansBundle('pkg1', 990)">
-            <div class="mb-3 font-bn">
-              <h4 class="fw-bold text-dark">১ পিস সিঙ্গেল ট্রায়াল</h4>
-              <p class="text-muted small">যেকোনো ১টি পছন্দের কালার</p>
-              <div class="pkg-price-text my-2">
-                <span class="display-6 fw-bold text-dark">৳ ৯৯০</span>
-                <span class="text-muted text-decoration-line-through fs-6 ms-1">৳ ১,৬৫০</span>
+        @if(isset($product) && $product->combos->count() > 0)
+          @foreach($product->combos as $combo)
+            <div class="col-md-4">
+              <div class="jeans-pkg-card {{ $combo->is_default ? 'featured border-2 border-primary shadow' : '' }} h-100 p-4 rounded-4 bg-white border text-center d-flex flex-column {{ $combo->is_default ? 'position-relative' : '' }}" data-package="{{ $combo->package_key }}" data-price="{{ (int)$combo->sale_price }}" onclick="chooseJeansBundle('{{ $combo->package_key }}', {{ (int)$combo->sale_price }})">
+                @if($combo->badge)
+                  <div class="badge-featured-deal font-bn">🔥 {{ $combo->badge }}</div>
+                @endif
+                <div class="mb-3 font-bn mt-2">
+                  <h4 class="fw-bold {{ $combo->is_default ? 'text-indigo' : 'text-dark' }}">{{ $combo->name }}</h4>
+                  <p class="text-muted small">যেকোনো {{ $combo->quantity }}টি কালার ও সাইজ</p>
+                  <div class="pkg-price-text my-2">
+                    <span class="display-6 fw-bold {{ $combo->is_default ? 'text-danger' : 'text-dark' }}">৳ {{ number_format($combo->sale_price) }}</span>
+                    <span class="text-muted text-decoration-line-through fs-6 ms-1">৳ {{ number_format($combo->original_price) }}</span>
+                  </div>
+                  @if($combo->is_free_delivery)
+                    <span class="badge bg-danger text-white">সারা দেশে ডেলিভারি সম্পূর্ণ ফ্রি!</span>
+                  @else
+                    <span class="badge bg-secondary-subtle text-dark">ডেলিভারি চার্জ প্রযোজ্য</span>
+                  @endif
+                </div>
+
+                <ul class="list-unstyled font-bn text-start my-auto small text-dark">
+                  <li class="py-1"><i class="fas fa-check-circle text-success me-2"></i><strong>{{ $combo->quantity }}টি প্রিমিয়াম ডেনিম জিন্স প্যান্ট</strong></li>
+                  <li class="py-1"><i class="fas fa-check-circle text-success me-2"></i>যেকোনো পছন্দের কালার ও সাইজ</li>
+                  @if($combo->gift_text)
+                    <li class="py-1"><i class="fas fa-gift text-danger me-2"></i><strong>{{ $combo->gift_text }}</strong></li>
+                  @endif
+                  <li class="py-1"><i class="fas fa-check-circle text-success me-2"></i>৪-ওয়ে আরামদায়ক লাইক্রা স্ট্রেচ</li>
+                  <li class="py-1"><i class="fas fa-check-circle text-success me-2"></i>ডেলিভারিম্যানের সামনে দেখে নেওয়ার সুযোগ</li>
+                </ul>
+
+                <button class="btn {{ $combo->is_default ? 'btn-primary fw-bold' : 'btn-outline-primary' }} w-100 font-bn mt-3 py-2">
+                  এই প্যাকেজটি নিন
+                </button>
               </div>
-              <span class="badge bg-secondary-subtle text-dark">ডেলিভারি চার্জ প্রযোজ্য</span>
             </div>
-
-            <ul class="list-unstyled font-bn text-start my-auto small text-muted">
-              <li class="py-1"><i class="fas fa-check text-success me-2"></i>১টি প্রিমিয়াম ডেনিম জিন্স প্যান্ট</li>
-              <li class="py-1"><i class="fas fa-check text-success me-2"></i>পছন্দের যেকোনো ১টি কালার ও সাইজ</li>
-              <li class="py-1"><i class="fas fa-check text-success me-2"></i>১০০% কালার গ্যারান্টি</li>
-              <li class="py-1"><i class="fas fa-check text-success me-2"></i>৭ দিনের ফ্রি এক্সচেঞ্জ সুবিধা</li>
-              <li class="py-1 text-muted opacity-50"><i class="fas fa-times me-2"></i>ফ্রি লেদার বেল্ট নেই</li>
-            </ul>
-
-            <button class="btn btn-outline-primary w-100 font-bn mt-3 py-2">
-              এই প্যাকেজটি নিন
-            </button>
-          </div>
-        </div>
-
-        <!-- Package 2: 2-Piece Saver Combo (Most Popular) -->
-        <div class="col-md-4">
-          <div class="jeans-pkg-card featured h-100 p-4 rounded-4 bg-white border-2 border-primary text-center d-flex flex-column position-relative shadow" data-package="pkg2" data-price="1790" onclick="chooseJeansBundle('pkg2', 1790)">
-            <div class="badge-featured-deal font-bn">🔥 সবচেয়ে বেশি বিক্রিত কম্বো</div>
-            
-            <div class="mb-3 font-bn mt-2">
-              <h4 class="fw-bold text-indigo">২ পিস মেগা সেভার কম্বো</h4>
-              <p class="text-muted small">যেকোনো ২টি কালার ও সাইজ বেছে নিন</p>
-              <div class="pkg-price-text my-2">
-                <span class="display-6 fw-extrabold text-danger">৳ ১,৭৯০</span>
-                <span class="text-muted text-decoration-line-through fs-6 ms-1">৳ ৩,৩০০</span>
-              </div>
-              <span class="badge bg-success text-white">প্রতি পিস মাত্র ৳ ৮৯৫!</span>
-            </div>
-
-            <ul class="list-unstyled font-bn text-start my-auto small text-dark">
-              <li class="py-1"><i class="fas fa-check-circle text-success me-2"></i><strong>২টি প্রিমিয়াম ডেনিম জিন্স প্যান্ট</strong></li>
-              <li class="py-1"><i class="fas fa-check-circle text-success me-2"></i>যেকোনো ২টি ভিন্ন কালার পছন্দের সুযোগ</li>
-              <li class="py-1"><i class="fas fa-check-circle text-success me-2"></i>প্রয়োজনে ২টি আলাদা সাইজও নিতে পারবেন</li>
-              <li class="py-1"><i class="fas fa-check-circle text-success me-2"></i>৪-ওয়ে আরামদায়ক লাইক্রা স্ট্রেচ</li>
-              <li class="py-1"><i class="fas fa-check-circle text-success me-2"></i>ডেলিভারিম্যানের সামনে দেখে নেওয়ার সুযোগ</li>
-            </ul>
-
-            <button class="btn btn-primary w-100 font-bn mt-3 py-2 fw-bold">
-              <i class="fas fa-fire me-1"></i> এই কম্বোটি সিলেক্ট করুন
-            </button>
-          </div>
-        </div>
-
-        <!-- Package 3: 3-Piece Ultimate Combo + Free Leather Belt -->
-        <div class="col-md-4">
-          <div class="jeans-pkg-card h-100 p-4 rounded-4 bg-white border text-center d-flex flex-column" data-package="pkg3" data-price="2490" onclick="chooseJeansBundle('pkg3', 2490)">
-            <div class="mb-3 font-bn">
-              <h4 class="fw-bold text-dark">৩ পিস আল্টিমেট কম্বো</h4>
-              <p class="text-muted small">৩টি সেরা কালার + লেদার বেল্ট উপহার!</p>
-              <div class="pkg-price-text my-2">
-                <span class="display-6 fw-bold text-dark">৳ ২,৪৯০</span>
-                <span class="text-muted text-decoration-line-through fs-6 ms-1">৳ ৪,৯৫০</span>
-              </div>
-              <span class="badge bg-danger text-white">সারা দেশে ডেলিভারি সম্পূর্ণ ফ্রি!</span>
-            </div>
-
-            <ul class="list-unstyled font-bn text-start my-auto small text-muted">
-              <li class="py-1"><i class="fas fa-check text-success me-2"></i>৩টি প্রিমিয়াম ডেনিম প্যান্ট (প্রতি পিস ৳ ৮৩০)</li>
-              <li class="py-1"><i class="fas fa-gift text-danger me-2"></i><strong>১টি প্রিমিয়াম লেদার বেল্ট সম্পূর্ণ ফ্রি গিফট!</strong></li>
-              <li class="py-1"><i class="fas fa-truck text-success me-2"></i><strong>সারা দেশে হোম ডেলিভারি ফ্রি (৳০)</strong></li>
-              <li class="py-1"><i class="fas fa-check text-success me-2"></i>ভিন্ন কালার ও সাইজ কম্বিনেশন সম্ভব</li>
-              <li class="py-1"><i class="fas fa-check text-success me-2"></i>ভিআইপি প্রায়োরিটি কাস্টমার সাপোর্ট</li>
-            </ul>
-
-            <button class="btn btn-outline-primary w-100 font-bn mt-3 py-2">
-              এই প্যাকেজটি নিন
-            </button>
-          </div>
-        </div>
-
+          @endforeach
+        @endif
       </div>
     </div>
   </section>
@@ -542,7 +489,9 @@
               </p>
             </div>
 
-            <form id="jeansOrderForm" class="font-bn" novalidate>
+            <form id="jeansOrderForm" action="{{ route('landingpage.order') }}" method="POST" class="font-bn" novalidate>
+              @csrf
+              <input type="hidden" name="product_id" value="{{ $product->id ?? '' }}">
               
               <!-- Step 1: Package Selection -->
               <div class="form-title-tag mb-3 text-dark fw-bold border-bottom pb-2">
@@ -550,49 +499,25 @@
               </div>
 
               <div class="d-flex flex-column gap-2 mb-4">
-                
-                <!-- Package 1 Radio -->
-                <label class="package-radio-box p-3 rounded-3 border d-flex align-items-center justify-content-between" for="jPkg1">
-                  <div class="d-flex align-items-center gap-3">
-                    <input type="radio" class="form-check-input mt-0" name="jeansPackage" id="jPkg1" value="pkg1" data-price="990">
-                    <div>
-                      <div class="fw-bold text-dark">১ পিস ট্রায়াল প্যাক</div>
-                      <small class="text-muted">রেগুলার অফার</small>
-                    </div>
-                  </div>
-                  <span class="fs-5 fw-bold text-indigo">৳ ৯৯০</span>
-                </label>
-
-                <!-- Package 2 Radio (Checked by default) -->
-                <label class="package-radio-box active p-3 rounded-3 border-2 border-indigo d-flex align-items-center justify-content-between" for="jPkg2">
-                  <div class="d-flex align-items-center gap-3">
-                    <input type="radio" class="form-check-input mt-0" name="jeansPackage" id="jPkg2" value="pkg2" data-price="1790" checked>
-                    <div>
-                      <div class="fw-bold text-dark">
-                        ২ পিস মেগা সেভার কম্বো
-                        <span class="badge bg-danger text-white ms-1 small">বেস্ট সেলার 🔥</span>
+                @if(isset($product) && $product->combos->count() > 0)
+                  @foreach($product->combos as $combo)
+                    <label class="package-radio-box {{ $combo->is_default ? 'active border-2 border-indigo' : '' }} p-3 rounded-3 border d-flex align-items-center justify-content-between" for="jPkg_{{ $combo->package_key }}">
+                      <div class="d-flex align-items-center gap-3">
+                        <input type="radio" class="form-check-input mt-0" name="jeansPackage" id="jPkg_{{ $combo->package_key }}" value="{{ $combo->package_key }}" data-price="{{ (int)$combo->sale_price }}" {{ $combo->is_default ? 'checked' : '' }}>
+                        <div>
+                          <div class="fw-bold text-dark">
+                            {{ $combo->name }}
+                            @if($combo->badge)
+                              <span class="badge bg-danger text-white ms-1 small">{{ $combo->badge }}</span>
+                            @endif
+                          </div>
+                          <small class="text-muted">{{ $combo->is_free_delivery ? 'সারা দেশে ডেলিভারি ফ্রি 🚚' : 'ডেলিভারি চার্জ প্রযোজ্য' }}</small>
+                        </div>
                       </div>
-                      <small class="text-muted">সবচেয়ে বেশি বিক্রিত প্যাকেজ</small>
-                    </div>
-                  </div>
-                  <span class="fs-5 fw-bold text-indigo">৳ ১,৭৯০</span>
-                </label>
-
-                <!-- Package 3 Radio -->
-                <label class="package-radio-box p-3 rounded-3 border d-flex align-items-center justify-content-between" for="jPkg3">
-                  <div class="d-flex align-items-center gap-3">
-                    <input type="radio" class="form-check-input mt-0" name="jeansPackage" id="jPkg3" value="pkg3" data-price="2490">
-                    <div>
-                      <div class="fw-bold text-dark">
-                        ৩ পিস আল্টিমেট কম্বো (৩টি কালার + লেদার বেল্ট ফ্রি)
-                        <span class="badge bg-success text-white ms-1 small">ফ্রি ডেলিভারি 🚚</span>
-                      </div>
-                      <small class="text-muted">সারা দেশে ডেলিভারি ফ্রি + ফ্রি উপহার</small>
-                    </div>
-                  </div>
-                  <span class="fs-5 fw-bold text-indigo">৳ ২,৪৯০</span>
-                </label>
-
+                      <span class="fs-5 fw-bold text-indigo">৳ {{ number_format($combo->sale_price) }}</span>
+                    </label>
+                  @endforeach
+                @endif
               </div>
 
               <!-- Step 2: Size & Color Preference -->
@@ -618,13 +543,16 @@
                 <div class="col-md-6">
                   <label class="form-label text-dark fw-semibold" for="selectedColor">পছন্দের কালার <span class="text-danger">*</span></label>
                   <select class="form-select form-select-lg fs-6" id="selectedColor" required>
-                    <option value="ডিপ ইন্ডিগো ব্লু (Deep Blue)" selected>ডিপ ইন্ডিগো ব্লু (Deep Blue)</option>
-                    <option value="জেট ব্ল্যাক (Jet Black)">জেট ব্ল্যাক (Jet Black)</option>
-                    <option value="লাইট স্কাই ব্লু (Light Sky Wash)">লাইট স্কাই ব্লু (Light Sky Wash)</option>
-                    <option value="চারকোল গ্রে (Charcoal Grey)">চারকোল গ্রে (Charcoal Grey)</option>
-                    <option value="কম্বো: ব্ল্যাক + ডিপ ব্লু">কম্বো: ব্ল্যাক + ডিপ ব্লু</option>
-                    <option value="কম্বো: ব্ল্যাক + স্কাই ব্লু">কম্বো: ব্ল্যাক + স্কাই ব্লু</option>
-                    <option value="কম্বো: ৩টি ভিন্ন কালার">কম্বো: ৩টি ভিন্ন কালার (৩ পিস প্যাকের জন্য)</option>
+                    @if(isset($product) && $product->images->count() > 0)
+                      @foreach($product->images as $img)
+                        <option value="{{ $img->color_name }}">{{ $img->color_name }}</option>
+                      @endforeach
+                    @else
+                      <option value="ডিপ ইন্ডিগো ব্লু (Deep Blue)" selected>ডিপ ইন্ডিগো ব্লু (Deep Blue)</option>
+                      <option value="জেট ব্ল্যাক (Jet Black)">জেট ব্ল্যাক (Jet Black)</option>
+                      <option value="লাইট স্কাই ব্লু (Light Sky Wash)">লাইট স্কাই ব্লু (Light Sky Wash)</option>
+                      <option value="চারকোল গ্রে (Charcoal Grey)">চারকোল গ্রে (Charcoal Grey)</option>
+                    @endif
                   </select>
                 </div>
               </div>
@@ -762,71 +690,34 @@
       </div>
 
       <div class="row g-4 font-bn">
-        <!-- Review 1 -->
-        <div class="col-md-6 col-lg-4">
-          <div class="p-4 rounded-4 bg-white border h-100 d-flex flex-column shadow-sm">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <div class="text-warning small">
-                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-              </div>
-              <span class="badge bg-success-subtle text-success small"><i class="fas fa-check me-1"></i>ভেরিফাইড অর্ডার</span>
-            </div>
-            <p class="text-muted small mb-3">
-              "আমি ২ পিসের কম্বো নিয়েছিলাম—একটি ব্ল্যাক আর একটি ডিপ ব্লু। সাধারণত অনলাইন থেকে প্যান্ট কিনলে সাইজে ঝামেলা হয়, কিন্তু এটার ফিটিং এক কথায় অসাধারণ! কাপড়টা সত্যিই অনেক নরম ও স্ট্রেচ করে।"
-            </p>
-            <div class="mt-auto d-flex align-items-center gap-3 pt-2 border-top">
-              <div class="denim-avatar bg-primary text-white">আ</div>
-              <div>
-                <h6 class="mb-0 fw-bold text-dark">আসিফ মাহমুদ</h6>
-                <small class="text-muted">উত্তরা, ঢাকা • ৪ দিন আগে</small>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Review 2 -->
-        <div class="col-md-6 col-lg-4">
-          <div class="p-4 rounded-4 bg-white border h-100 d-flex flex-column shadow-sm">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <div class="text-warning small">
-                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-              </div>
-              <span class="badge bg-success-subtle text-success small"><i class="fas fa-check me-1"></i>ভেরিফাইড অর্ডার</span>
-            </div>
-            <p class="text-muted small mb-3">
-              "৩ পিসের কম্বো নিয়েছি সাথে ফ্রি লেদার বেল্টটাও পেয়েছি। বেল্টের কোয়ালিটিও প্রিমিয়াম। বাইক রাইড করার সময় কোনো টান পড়ে না, অনেক কমফোর্টেবল। কালার ওয়াশ করার পরেও একই রকম আছে।"
-            </p>
-            <div class="mt-auto d-flex align-items-center gap-3 pt-2 border-top">
-              <div class="denim-avatar bg-indigo text-white">ম</div>
-              <div>
-                <h6 class="mb-0 fw-bold text-dark">মাহমুদুল হাসান</h6>
-                <small class="text-muted">আগ্রাবাদ, চট্টগ্রাম • ৫ দিন আগে</small>
+        @if(isset($product) && $product->reviews->count() > 0)
+          @foreach($product->reviews as $review)
+            <div class="col-md-6 col-lg-4">
+              <div class="p-4 rounded-4 bg-white border h-100 d-flex flex-column shadow-sm">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <div class="text-warning small">
+                    @for($i = 0; $i < $review->rating; $i++)
+                      <i class="fas fa-star"></i>
+                    @endfor
+                  </div>
+                  @if($review->is_verified)
+                    <span class="badge bg-success-subtle text-success small"><i class="fas fa-check me-1"></i>ভেরিফাইড অর্ডার</span>
+                  @endif
+                </div>
+                <p class="text-muted small mb-3">
+                  "{{ $review->comment }}"
+                </p>
+                <div class="mt-auto d-flex align-items-center gap-3 pt-2 border-top">
+                  <div class="denim-avatar bg-primary text-white">{{ mb_substr($review->customer_name, 0, 1) }}</div>
+                  <div>
+                    <h6 class="mb-0 fw-bold text-dark">{{ $review->customer_name }}</h6>
+                    <small class="text-muted">{{ $review->location }} {{ $review->date_text ? '• ' . $review->date_text : '' }}</small>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- Review 3 -->
-        <div class="col-md-6 col-lg-4">
-          <div class="p-4 rounded-4 bg-white border h-100 d-flex flex-column shadow-sm">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <div class="text-warning small">
-                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-              </div>
-              <span class="badge bg-success-subtle text-success small"><i class="fas fa-check me-1"></i>ভেরিফাইড অর্ডার</span>
-            </div>
-            <p class="text-muted small mb-3">
-              "আমি প্রথমে সাইজ ৩২ নিয়েছিলাম, একটু লুজ লাগায় ওনাদের হোয়াটসঅ্যাপে জানাতেই কোনো বাড়তি চার্জ ছাড়াই সাইজ ৩০ এক্সচেঞ্জ করে দিয়েছে। এই সার্ভিস সত্যিই প্রশংসনীয়!"
-            </p>
-            <div class="mt-auto d-flex align-items-center gap-3 pt-2 border-top">
-              <div class="denim-avatar bg-dark text-white">জ</div>
-              <div>
-                <h6 class="mb-0 fw-bold text-dark">জুবায়ের বিন খালিদ</h6>
-                <small class="text-muted">বগুড়া সদর • ১ সপ্তাহ আগে</small>
-              </div>
-            </div>
-          </div>
-        </div>
+          @endforeach
+        @endif
       </div>
     </div>
   </section>
@@ -845,59 +736,22 @@
       <div class="row justify-content-center">
         <div class="col-lg-8">
           <div class="accordion custom-faq-accordion font-bn" id="jeansFaqAccordion">
-            
-            <div class="accordion-item mb-3 rounded-3 overflow-hidden border">
-              <h2 class="accordion-header">
-                <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#jFaq1">
-                  সাইজ যদি ছোট বা বড় হয়, তবে কি পরিবর্তন করা যাবে?
-                </button>
-              </h2>
-              <div id="jFaq1" class="accordion-collapse collapse show" data-bs-parent="#jeansFaqAccordion">
-                <div class="accordion-body text-muted">
-                  জি, অবশ্যই! পণ্য হাতে পাওয়ার ৭ দিনের মধ্যে যদি সাইজে কোনো সমস্যা হয়, আমাদের হেল্পলাইন বা হোয়াটসঅ্যাপে যোগাযোগ করলে আমরা সাথে সাথে সাইজ পরিবর্তন (Exchange) করে দেব।
+            @if(isset($faqs) && $faqs->count() > 0)
+              @foreach($faqs as $idx => $faq)
+                <div class="accordion-item mb-3 rounded-3 overflow-hidden border">
+                  <h2 class="accordion-header">
+                    <button class="accordion-button {{ $idx === 0 ? '' : 'collapsed' }} fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#jFaq{{ $faq->id }}">
+                      {{ $faq->question }}
+                    </button>
+                  </h2>
+                  <div id="jFaq{{ $faq->id }}" class="accordion-collapse collapse {{ $idx === 0 ? 'show' : '' }}" data-bs-parent="#jeansFaqAccordion">
+                    <div class="accordion-body text-muted">
+                      {{ $faq->answer }}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-
-            <div class="accordion-item mb-3 rounded-3 overflow-hidden border">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#jFaq2">
-                  ধোয়ার পর কাপড় কি ছোট হয়ে যাবে বা কালার উঠবে?
-                </button>
-              </h2>
-              <div id="jFaq2" class="accordion-collapse collapse" data-bs-parent="#jeansFaqAccordion">
-                <div class="accordion-body text-muted">
-                  একদমই না। আমাদের প্রতিটি প্যান্ট প্রি-ওয়াশড ও প্রি-শ্রিঙ্কড (Pre-shrunk) বায়ো-এনজাইম ওয়াশ করা থাকে। তাই সাবান বা ওয়াশিং মেশিনে ধোয়ার পরও কাপড়ের মাপ বদলাবে না বা কালার উঠবে না।
-                </div>
-              </div>
-            </div>
-
-            <div class="accordion-item mb-3 rounded-3 overflow-hidden border">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#jFaq3">
-                  ডেলিভারিম্যানের সামনে চেক করে কি টাকা দিতে পারব?
-                </button>
-              </h2>
-              <div id="jFaq3" class="accordion-collapse collapse" data-bs-parent="#jeansFaqAccordion">
-                <div class="accordion-body text-muted">
-                  হ্যাঁ! পার্সেল হাতে পাওয়ার পর আপনি ডেলিভারিম্যানের সামনে প্যাকেট খুলে কাপড়ের কোয়ালিটি ও ফিনিশিং চেক করে সম্পূর্ণ ক্যাশ অন ডেলিভারিতে টাকা পরিশোধ করবেন।
-                </div>
-              </div>
-            </div>
-
-            <div class="accordion-item rounded-3 overflow-hidden border">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#jFaq4">
-                  ২ বা ৩ পিসের কম্বোতে কি ভিন্ন সাইজ নেওয়া যাবে?
-                </button>
-              </h2>
-              <div id="jFaq4" class="accordion-collapse collapse" data-bs-parent="#jeansFaqAccordion">
-                <div class="accordion-body text-muted">
-                  জি, নেওয়া যাবে। আপনি যদি ভাই বা বন্ধুর সাথে শেয়ার করে নিতে চান, তবে অর্ডার ফর্মের নোট বক্সে অথবা আমাদের প্রতিনিধি যখন কনফার্মেশন কল করবেন তখন ভিন্ন সাইজ বলে দিলেই হবে।
-                </div>
-              </div>
-            </div>
-
+              @endforeach
+            @endif
           </div>
         </div>
       </div>
@@ -1073,6 +927,20 @@
   <!-- Scripts -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    window.landingWaNumber = "{{ $rawPhone ?? '8801700000000' }}";
+    window.dbJeansBundles = {
+      @if(isset($product) && $product->combos->count() > 0)
+        @foreach($product->combos as $combo)
+          "{{ $combo->package_key }}": {
+            name: "{{ $combo->name }}",
+            price: {{ (int)$combo->sale_price }},
+            freeDelivery: {{ $combo->is_free_delivery ? 'true' : 'false' }}
+          },
+        @endforeach
+      @endif
+    };
+  </script>
   <script src="{{asset('js/jeans.js')}}"></script>
 </body>
 </html>

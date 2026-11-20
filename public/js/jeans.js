@@ -5,11 +5,12 @@
 
 $(document).ready(function () {
   // Global Jeans Package Data
-  const jeansBundles = {
+  const defaultBundles = {
     pkg1: { name: "১ পিস ট্রায়াল প্যাক", price: 990, freeDelivery: false },
     pkg2: { name: "২ পিস মেগা সেভার কম্বো", price: 1790, freeDelivery: false },
     pkg3: { name: "৩ পিস আল্টিমেট কম্বো (৩টি কালার + লেদার বেল্ট ফ্রি)", price: 2490, freeDelivery: true }
   };
+  const jeansBundles = (window.dbJeansBundles && Object.keys(window.dbJeansBundles).length > 0) ? window.dbJeansBundles : defaultBundles;
 
   let currentPkg = "pkg2";
   let currentPrice = 1790;
@@ -249,76 +250,90 @@ $(document).ready(function () {
     const originalText = submitBtn.html();
     submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>অর্ডার প্রসেস হচ্ছে...');
 
-    setTimeout(function () {
-      submitBtn.prop('disabled', false).html(originalText);
+    const areaVal = $('input[name="jeansDelivery"]:checked').val();
+    const deliveryZone = (areaVal === '70' || areaVal === '60') ? 'inside_dhaka' : 'outside_dhaka';
 
-      // Generate invoice code
-      const invoiceId = 'DENIM-' + Math.floor(100000 + Math.random() * 900000);
+    $.ajax({
+      url: $('#jeansOrderForm').attr('action') || '/landingpage/order',
+      method: 'POST',
+      data: {
+        _token: $('input[name="_token"]').val(),
+        product_id: $('input[name="product_id"]').val(),
+        customer_name: name,
+        customer_phone: phone,
+        delivery_address: address,
+        delivery_zone: deliveryZone,
+        package_key: currentPkg,
+        sizes: [waist],
+        colors: [color],
+        note: notes
+      },
+      headers: {
+        'Accept': 'application/json'
+      },
+      success: function (res) {
+        submitBtn.prop('disabled', false).html(originalText);
 
-      // Save order to LocalStorage
-      const orderData = {
-        invoiceId: invoiceId,
-        date: new Date().toLocaleString('en-US', { timeZone: 'Asia/Dhaka' }),
-        name: name,
-        phone: phone,
-        address: address,
-        notes: notes,
-        waist: waist + ' ইঞ্চি',
-        color: color,
-        package: pkg,
-        price: currentPrice,
-        deliveryFee: deliveryFee,
-        total: totalAmount
-      };
+        const invoiceId = res.order_number || ('DENIM-' + Math.floor(100000 + Math.random() * 900000));
+        const finalTotal = res.total_amount ? res.total_amount : totalAmount;
 
-      const orders = JSON.parse(localStorage.getItem('bd_jeans_orders') || '[]');
-      orders.push(orderData);
-      localStorage.setItem('bd_jeans_orders', JSON.stringify(orders));
+        // Facebook Pixel Purchase Event
+        if (typeof fbq === 'function') {
+          fbq('track', 'Purchase', {
+            content_name: pkg,
+            content_type: 'product',
+            value: finalTotal,
+            currency: 'BDT'
+          });
+        }
 
-      // Facebook Pixel Purchase Event
-      if (typeof fbq === 'function') {
-        fbq('track', 'Purchase', {
-          content_name: pkg,
-          content_type: 'product',
-          value: totalAmount,
-          currency: 'BDT'
-        });
+        // Populate Success Modal
+        $('#jInvoiceName').text(name);
+        $('#jInvoiceId').text(invoiceId);
+        $('#jInvoicePkg').text(pkg);
+        $('#jInvoiceWaist').text(waist + ' ইঞ্চি');
+        $('#jInvoiceColor').text(color);
+        $('#jInvoicePhone').text(phone);
+        $('#jInvoiceAddress').text(address);
+        $('#jInvoiceTotal').text('৳ ' + Number(finalTotal).toLocaleString('en-US'));
+
+        // WhatsApp Message
+        const waNumber = window.landingWaNumber || '8801700000000';
+        const waMessage = encodeURIComponent(
+          `আসসালামু আলাইকুম DenimCraft BD!\nআমি মাত্র ওয়েবসাইট থেকে জিন্স প্যান্ট অর্ডার করেছি।\n\n` +
+          `📦 ইনভয়েস আইডি: ${invoiceId}\n` +
+          `👤 নাম: ${name}\n` +
+          `📞 মোবাইল: ${phone}\n` +
+          `📍 ঠিকানা: ${address}\n` +
+          `👖 সাইজ: ${waist} ইঞ্চি | কালার: ${color}\n` +
+          `🎁 প্যাকেজ: ${pkg}\n` +
+          `💰 সর্বমোট টাকা: ৳ ${finalTotal} (ক্যাশ অন ডেলিভারি)\n\n` +
+          `দয়া করে আমার অর্ডারটি কনফার্ম করুন। ধন্যবাদ!`
+        );
+        $('#jWaConfirmBtn').attr('href', `https://wa.me/${waNumber}?text=${waMessage}`);
+
+        // Show Bootstrap Modal
+        const successModal = new bootstrap.Modal(document.getElementById('jeansSuccessModal'));
+        successModal.show();
+
+        // Reset form
+        $('#jeansOrderForm')[0].reset();
+        $('#jPhone').removeClass('is-valid');
+        $('#jPhoneIcon').html('<i class="fas fa-phone text-muted"></i>');
+        updateJeansCalculation();
+      },
+      error: function (xhr) {
+        submitBtn.prop('disabled', false).html(originalText);
+        let msg = 'অর্ডার সাবমিট করতে সমস্যা হয়েছে। অনুগ্রহ করে তথ্য যাচাই করে পুনরায় চেষ্টা করুন।';
+        if (xhr.responseJSON && xhr.responseJSON.message) {
+          msg = xhr.responseJSON.message;
+        } else if (xhr.responseJSON && xhr.responseJSON.errors) {
+          const firstErr = Object.values(xhr.responseJSON.errors)[0];
+          if (firstErr && firstErr[0]) msg = firstErr[0];
+        }
+        alert(msg);
       }
-
-      // Populate Success Modal
-      $('#jInvoiceName').text(name);
-      $('#jInvoiceId').text(invoiceId);
-      $('#jInvoicePkg').text(pkg);
-      $('#jInvoiceWaist').text(waist + ' ইঞ্চি');
-      $('#jInvoiceColor').text(color);
-      $('#jInvoicePhone').text(phone);
-      $('#jInvoiceAddress').text(address);
-      $('#jInvoiceTotal').text('৳ ' + totalAmount.toLocaleString('en-US'));
-
-      // WhatsApp Message
-      const waMessage = encodeURIComponent(
-        `আসসালামু আলাইকুম DenimCraft BD!\nআমি মাত্র ওয়েবসাইট থেকে জিন্স প্যান্ট অর্ডার করেছি।\n\n` +
-        `📦 ইনভয়েস আইডি: ${invoiceId}\n` +
-        `👤 নাম: ${name}\n` +
-        `📞 মোবাইল: ${phone}\n` +
-        `📍 ঠিকানা: ${address}\n` +
-        `👖 সাইজ: ${waist} ইঞ্চি | কালার: ${color}\n` +
-        `🎁 প্যাকেজ: ${pkg}\n` +
-        `💰 সর্বমোট টাকা: ৳ ${totalAmount} (ক্যাশ অন ডেলিভারি)\n\n` +
-        `দয়া করে আমার অর্ডারটি কনফার্ম করুন। ধন্যবাদ!`
-      );
-      $('#jWaConfirmBtn').attr('href', `https://wa.me/8801700000000?text=${waMessage}`);
-
-      // Show Bootstrap Modal
-      const successModal = new bootstrap.Modal(document.getElementById('jeansSuccessModal'));
-      successModal.show();
-
-      // Reset form
-      $('#jeansOrderForm')[0].reset();
-      $('#jPhone').removeClass('is-valid');
-      $('#jPhoneIcon').html('<i class="fas fa-phone text-muted"></i>');
-      updateJeansCalculation();
-    }, 1000);
+    });
   });
 
   // -----------------------------------------------------------------------
